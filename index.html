@@ -44,25 +44,45 @@ h1 { font-size: 20px; margin: 4px 0 2px; }
   height: 84px; border-radius: 16px; border: 2px solid var(--line); background: var(--card);
   color: var(--text); font-size: 32px; font-weight: 700; cursor: pointer;
 }
-.ans.sel { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.ans.right { background: var(--ok); border-color: var(--ok); color: #fff; }
+.ans.wrong { background: var(--bad); border-color: var(--bad); color: #fff; }
+.locked .ans { cursor: default; }
+.fb { margin: 14px 0 0; font-size: 17px; font-weight: 700; line-height: 1.35; min-height: 24px; }
+.fb.ok { color: var(--ok); }
+.fb.bad { color: var(--bad); }
 .btn {
   width: 100%; height: 50px; border-radius: 14px; border: 1px solid var(--line); font-size: 16px;
   font-weight: 600; cursor: pointer; margin-top: 14px; background: transparent; color: var(--text);
 }
 .btn:disabled { opacity: .35; }
 .btn.primary { background: var(--accent); color: var(--accent-text); border: none; }
+a.btn { display: flex; align-items: center; justify-content: center; text-decoration: none; }
+.gate { padding: 28px 18px; }
+.gtext { font-size: 16px; line-height: 1.4; margin: 10px 0 0; }
+#pw {
+  width: 100%; height: 52px; border-radius: 14px; border: 2px solid var(--line); background: var(--bg);
+  color: var(--text); font-size: 18px; padding: 0 14px; margin-top: 16px; text-align: center;
+}
+#pw:focus { outline: none; border-color: var(--accent); }
+.err { color: var(--bad); font-weight: 600; font-size: 15px; line-height: 1.35; margin: 12px 0 0; }
 .mid { padding: 34px 18px; }
 .mid p { font-size: 20px; font-weight: 600; line-height: 1.35; margin: 8px 0 0; }
 .score { font-size: 64px; font-weight: 800; margin: 4px 0 0; }
 .score small { font-size: 24px; font-weight: 600; color: var(--muted); }
 .verdict { font-size: 18px; font-weight: 600; margin: 6px 0 0; line-height: 1.35; }
 .list { margin: 18px 0 0; text-align: left; }
+.mark { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; flex: none; }
+.mark.ok { background: var(--ok); }
+.mark.bad { background: var(--bad); }
+.mark.none { background: var(--muted); }
 .item { border-top: 1px solid var(--line); padding: 8px 0; }
 .item:first-child { border-top: none; }
 .item summary { display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 15px; list-style: none; }
 .item summary::-webkit-details-marker { display: none; }
 .item summary::after { content: "▾"; color: var(--muted); }
 .item[open] summary::after { content: "▴"; }
+.item span.t { flex: 1; }
+.item span.r { color: var(--muted); font-size: 14px; }
 .item .body { padding: 10px 0 6px 36px; }
 .item .qt { font-weight: 600; margin: 0 0 8px; font-size: 15px; line-height: 1.35; }
 .item .opt { padding: 6px 10px; border-radius: 10px; margin: 4px 0; font-size: 14px; border: 1px solid transparent; }
@@ -73,34 +93,40 @@ h1 { font-size: 20px; margin: 4px 0 2px; }
 .help { margin-top: 14px; text-align: left; }
 .help .h { font-size: 18px; font-weight: 700; margin: 0 0 6px; }
 .help p { margin: 0 0 4px; font-size: 15px; line-height: 1.4; }
-a.btn { display: flex; align-items: center; justify-content: center; text-decoration: none; }
-.mark { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; flex: none; }
-.mark.ok { background: var(--ok); }
-.mark.bad { background: var(--bad); }
-.mark.none { background: var(--muted); }
-.item span.t { flex: 1; }
-.item span.r { color: var(--muted); font-size: 14px; }
 .hidden { display: none; }
 </style>
 </head>
 <body>
 <main>
   <h1>Quiz: Wege nach dem Abi</h1>
-  <p class="sub" id="sub">Wir gehen die Fragen gemeinsam durch. Tippe den Buchstaben Deiner Antwort.</p>
+  <p class="sub" id="sub">Willkommen!</p>
 
-  <section id="quiz">
+  <section id="gate">
+    <div class="card gate">
+      <p class="emoji">🔐</p>
+      <p class="qnum">Gleich geht’s los!</p>
+      <p class="gtext">Gib das Kennwort ein, das Du von Herrn Konnertz bekommst, sobald das Quiz vorgestellt wurde.</p>
+      <input id="pw" type="text" placeholder="Kennwort" aria-label="Kennwort" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false">
+      <p class="err hidden" id="err" role="alert"></p>
+      <button class="btn primary" id="go">Quiz starten</button>
+    </div>
+  </section>
+
+  <section id="quiz" class="hidden">
     <div class="progress"><div id="pbar"></div></div>
     <div class="count" id="count"></div>
     <div class="card" id="qcard">
       <p class="emoji" id="emoji"></p>
       <p class="qnum" id="qnum"></p>
       <div class="answers" id="answers"></div>
+      <p class="fb" id="fb"></p>
     </div>
     <div class="card mid hidden" id="midcard">
       <p class="emoji">🎉</p>
       <p id="midtext"></p>
       <button class="btn primary" id="midnext">Weiter</button>
     </div>
+    <button class="btn primary hidden" id="next">Weiter</button>
     <button class="btn" id="back">Zurück</button>
   </section>
 
@@ -128,12 +154,14 @@ a.btn { display: flex; align-items: center; justify-content: center; text-decora
   // ====== EINSTELLUNGEN ======
   var HALFWAY_MESSAGE = true;   // Halbzeit-Nachricht: false = aus
   var HALFWAY_TEXT = "Die Hälfte habt ihr schon geschafft! Super, macht weiter so!";
-  var SHOW_SCORE_LIVE = false;  // true = Punkte schon während des Quiz anzeigen
+  var SHOW_SCORE_LIVE = true;   // Punkte schon während des Quiz anzeigen
+  var REVEAL_CORRECT = true;    // bei falscher Antwort die richtige grün zeigen
+  var PW_HASH = 2312548617652928;
   // ===========================
 
   var LETTERS = ["A", "B", "C", "D"];
 
-  // Pro Frage: Emoji, richtige Antwort (Reihenfolge = Fragen 1 bis 16)
+  // Pro Frage: Emoji, richtige Antwort, Fragetext, Antworten A bis D
   var Q = [
     ["🎒", "D", "Welche der folgenden Möglichkeiten ist KEINE Überbrückung bis zum Ausbildungs- oder Studienbeginn?", ["Freiwilliges Soziales Jahr (FSJ)", "Au Pair", "Work & Travel", "Duales Studium"]],
     ["🛠️", "B", "Wie lange dauert eine duale Ausbildung in der Regel?", ["6 bis 12 Monate", "2 bis 3,5 Jahre", "4 bis 5 Jahre", "6 bis 7 Jahre"]],
@@ -155,12 +183,24 @@ a.btn { display: flex; align-items: center; justify-content: center; text-decora
   var N = Q.length;
   var MID_AFTER = Math.floor(N / 2) - 1; // Nachricht nach Frage 8
 
-  var KEY = "quiz-abi-v1";
+  var KEY = "quiz-abi-v2", UKEY = "quiz-abi-unlocked";
   var ans = [];
   var cur = 0;
   var midSeen = false;
   var onMid = false;
   var $ = function (id) { return document.getElementById(id); };
+
+  function hash(str) {
+    var h1 = 0xdeadbeef, h2 = 0x41c6ce57, ch;
+    for (var i = 0; i < str.length; i++) {
+      ch = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return 4294967296 * (2097151 & h2) + (h1 >>> 0);
+  }
 
   function load() {
     try {
@@ -173,6 +213,9 @@ a.btn { display: flex; align-items: center; justify-content: center; text-decora
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify({ ans: ans, cur: cur, midSeen: midSeen })); } catch (e) {}
   }
+  function isUnlocked() {
+    try { return localStorage.getItem(UKEY) === "1"; } catch (e) { return false; }
+  }
   function points() {
     var p = 0;
     for (var i = 0; i < N; i++) if (ans[i] === Q[i][1]) p++;
@@ -180,36 +223,56 @@ a.btn { display: flex; align-items: center; justify-content: center; text-decora
   }
 
   function render() {
-    $("pbar").style.width = ((onMid ? cur + 1 : cur) / N * 100) + "%";
+    var done = ans[cur] !== undefined;
+    $("pbar").style.width = ((onMid || done ? cur + 1 : cur) / N * 100) + "%";
     $("count").textContent = onMid ? "" :
       "Frage " + (cur + 1) + " von " + N + (SHOW_SCORE_LIVE ? " · Punkte: " + points() : "");
     $("qcard").classList.toggle("hidden", onMid);
     $("midcard").classList.toggle("hidden", !onMid);
+    $("next").classList.toggle("hidden", onMid || !done);
+    $("next").textContent = cur === N - 1 ? "Auswertung anzeigen" : "Weiter";
     $("back").disabled = cur === 0 && !onMid;
     if (onMid) { $("midtext").textContent = HALFWAY_TEXT; return; }
-    $("emoji").textContent = Q[cur][0];
+
+    var q = Q[cur], mine = ans[cur];
+    $("emoji").textContent = q[0];
     $("qnum").textContent = "Frage " + (cur + 1);
+    $("qcard").classList.toggle("locked", done);
     var box = $("answers"); box.innerHTML = "";
     LETTERS.forEach(function (l) {
       var b = document.createElement("button");
-      b.className = "ans" + (ans[cur] === l ? " sel" : "");
+      var cls = "ans";
+      if (done) {
+        if (l === mine && l === q[1]) cls += " right";
+        else if (l === mine) cls += " wrong";
+        else if (l === q[1] && REVEAL_CORRECT) cls += " right";
+      }
+      b.className = cls;
       b.textContent = l;
       b.onclick = function () { answer(l); };
       box.appendChild(b);
     });
+    var fb = $("fb");
+    if (!done) { fb.textContent = ""; fb.className = "fb"; }
+    else if (mine === q[1]) { fb.textContent = "Richtig! 🎉"; fb.className = "fb ok"; }
+    else {
+      fb.textContent = REVEAL_CORRECT ? "Nicht ganz. Richtig ist " + q[1] + "." : "Leider falsch.";
+      fb.className = "fb bad";
+    }
+  }
+
+  function answer(l) {
+    if (ans[cur] !== undefined) return;
+    ans[cur] = l; save(); render();
   }
 
   function advance() {
+    if (onMid) { onMid = false; cur++; save(); render(); window.scrollTo(0, 0); return; }
     if (cur === N - 1) { showResult(); return; }
     if (HALFWAY_MESSAGE && cur === MID_AFTER && !midSeen) {
       midSeen = true; onMid = true; save(); render(); return;
     }
     cur++; save(); render();
-  }
-
-  function answer(l) {
-    ans[cur] = l; save(); render();
-    setTimeout(advance, 180);
   }
 
   function showResult() {
@@ -244,6 +307,7 @@ a.btn { display: flex; align-items: center; justify-content: center; text-decora
       c.textContent = "Richtige Antwort: " + q[1] + ") " + q[3][LETTERS.indexOf(q[1])];
       body.appendChild(c); d.appendChild(body); list.appendChild(d);
     }
+    $("gate").classList.add("hidden");
     $("quiz").classList.add("hidden");
     $("result").classList.remove("hidden");
     $("sub").textContent = "Dein Ergebnis";
@@ -251,13 +315,29 @@ a.btn { display: flex; align-items: center; justify-content: center; text-decora
   }
 
   function showQuiz() {
+    $("gate").classList.add("hidden");
     $("result").classList.add("hidden");
     $("quiz").classList.remove("hidden");
     $("sub").textContent = "Wir gehen die Fragen gemeinsam durch. Tippe den Buchstaben Deiner Antwort.";
     render();
   }
 
-  $("midnext").onclick = function () { onMid = false; cur++; save(); render(); };
+  function tryPassword() {
+    var v = $("pw").value.trim().toLowerCase();
+    if (v && hash(v) === PW_HASH) {
+      try { localStorage.setItem(UKEY, "1"); } catch (e) {}
+      $("err").classList.add("hidden");
+      showQuiz();
+    } else {
+      $("err").textContent = "Das Kennwort stimmt noch nicht. Bitte habe noch einen Moment Geduld, Du bekommst das Kennwort gleich von Herrn Konnertz.";
+      $("err").classList.remove("hidden");
+    }
+  }
+
+  $("go").onclick = tryPassword;
+  $("pw").onkeydown = function (e) { if (e.key === "Enter") tryPassword(); };
+  $("next").onclick = advance;
+  $("midnext").onclick = advance;
   $("back").onclick = function () {
     if (onMid) { onMid = false; render(); return; }
     if (cur > 0) { cur--; save(); render(); }
@@ -273,7 +353,8 @@ a.btn { display: flex; align-items: center; justify-content: center; text-decora
     encodeURIComponent("Anmeldung Schulsprechstunde: Studien- und Berufsberatung (Herr Konnertz)") +
     "&body=" + encodeURIComponent(mailBody);
 
-  load(); render();
+  load();
+  if (isUnlocked()) showQuiz();
 })();
 </script>
 </body>
