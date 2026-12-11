@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quiz: Wege nach dem Abi</title>
+<style>
+:root {
+  --bg: #f6f7f9; --card: #ffffff; --text: #1b1f24; --muted: #6a737d;
+  --line: #d9dde2; --accent: #1f6feb; --accent-text: #ffffff;
+  --ok: #2da44e; --bad: #d1242f;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14171b; --card: #1e2329; --text: #eef1f4; --muted: #9aa4af;
+    --line: #333a42; --accent: #4c8dff; --accent-text: #0b0f14;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #14171b; --card: #1e2329; --text: #eef1f4; --muted: #9aa4af;
+  --line: #333a42; --accent: #4c8dff; --accent-text: #0b0f14;
+}
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  min-height: 100vh;
+}
+main { max-width: 560px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 20px; margin: 4px 0 2px; }
+.sub { color: var(--muted); font-size: 14px; margin: 0 0 14px; }
+.progress { height: 8px; background: var(--line); border-radius: 6px; overflow: hidden; margin-bottom: 8px; }
+.progress > div { height: 100%; background: var(--accent); width: 0; transition: width .3s; }
+.count { color: var(--muted); font-size: 14px; margin-bottom: 12px; min-height: 18px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px 18px; text-align: center; }
+.emoji { font-size: 96px; line-height: 1.1; margin: 0; }
+.qnum { font-size: 26px; font-weight: 700; margin: 8px 0 0; }
+.answers { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+.ans {
+  height: 84px; border-radius: 16px; border: 2px solid var(--line); background: var(--card);
+  color: var(--text); font-size: 32px; font-weight: 700; cursor: pointer;
+}
+.ans.sel { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.btn {
+  width: 100%; height: 50px; border-radius: 14px; border: 1px solid var(--line); font-size: 16px;
+  font-weight: 600; cursor: pointer; margin-top: 14px; background: transparent; color: var(--text);
+}
+.btn:disabled { opacity: .35; }
+.btn.primary { background: var(--accent); color: var(--accent-text); border: none; }
+.mid { padding: 34px 18px; }
+.mid p { font-size: 20px; font-weight: 600; line-height: 1.35; margin: 8px 0 0; }
+.score { font-size: 64px; font-weight: 800; margin: 4px 0 0; }
+.score small { font-size: 24px; font-weight: 600; color: var(--muted); }
+.verdict { font-size: 18px; font-weight: 600; margin: 6px 0 0; line-height: 1.35; }
+.list { margin: 18px 0 0; text-align: left; }
+.item { border-top: 1px solid var(--line); padding: 8px 0; }
+.item:first-child { border-top: none; }
+.item summary { display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 15px; list-style: none; }
+.item summary::-webkit-details-marker { display: none; }
+.item summary::after { content: "▾"; color: var(--muted); }
+.item[open] summary::after { content: "▴"; }
+.item .body { padding: 10px 0 6px 36px; }
+.item .qt { font-weight: 600; margin: 0 0 8px; font-size: 15px; line-height: 1.35; }
+.item .opt { padding: 6px 10px; border-radius: 10px; margin: 4px 0; font-size: 14px; border: 1px solid transparent; }
+.item .opt.right { background: rgba(45,164,78,.15); border-color: var(--ok); }
+.item .opt.wrong { background: rgba(209,36,47,.12); border-color: var(--bad); }
+.item .correct { font-weight: 700; color: var(--ok); margin: 8px 0 0; font-size: 14px; }
+.hint { color: var(--muted); font-size: 13px; margin: 14px 0 0; text-align: left; }
+.help { margin-top: 14px; text-align: left; }
+.help .h { font-size: 18px; font-weight: 700; margin: 0 0 6px; }
+.help p { margin: 0 0 4px; font-size: 15px; line-height: 1.4; }
+a.btn { display: flex; align-items: center; justify-content: center; text-decoration: none; }
+.mark { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; flex: none; }
+.mark.ok { background: var(--ok); }
+.mark.bad { background: var(--bad); }
+.mark.none { background: var(--muted); }
+.item span.t { flex: 1; }
+.item span.r { color: var(--muted); font-size: 14px; }
+.hidden { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Quiz: Wege nach dem Abi</h1>
+  <p class="sub" id="sub">Wir gehen die Fragen gemeinsam durch. Tippe den Buchstaben Deiner Antwort.</p>
+
+  <section id="quiz">
+    <div class="progress"><div id="pbar"></div></div>
+    <div class="count" id="count"></div>
+    <div class="card" id="qcard">
+      <p class="emoji" id="emoji"></p>
+      <p class="qnum" id="qnum"></p>
+      <div class="answers" id="answers"></div>
+    </div>
+    <div class="card mid hidden" id="midcard">
+      <p class="emoji">🎉</p>
+      <p id="midtext"></p>
+      <button class="btn primary" id="midnext">Weiter</button>
+    </div>
+    <button class="btn" id="back">Zurück</button>
+  </section>
+
+  <section id="result" class="hidden">
+    <div class="card">
+      <p class="emoji" id="remoji">🏆</p>
+      <p class="score" id="score"></p>
+      <p class="verdict" id="verdict"></p>
+      <p class="hint">Tippe auf eine Frage, um Antworten und die richtige Lösung zu sehen.</p>
+      <div class="list" id="list"></div>
+    </div>
+    <div class="card help">
+      <p class="h">Noch Fragen zu Studium oder Ausbildung?</p>
+      <p>Komm in die Sprechstunde der Studien- und Berufsberatung. Herr Konnertz von der Agentur für Arbeit berät Dich zu Studium, Ausbildung, dualem Studium und Überbrückung. Die Studienberatung am Mataré findet jeden letzten Dienstag im Monat statt.</p>
+      <p>Mit dem Button öffnet sich Dein E-Mail-Programm mit einer Vorlage zur Anmeldung. Ergänze Deine Angaben und schicke sie ab.</p>
+      <a class="btn primary" id="mail" href="#">E-Mail für die Sprechstunde öffnen</a>
+    </div>
+    <button class="btn primary" id="review">Antworten noch einmal ansehen</button>
+    <button class="btn" id="reset">Neu starten</button>
+  </section>
+</main>
+
+<script>
+(function () {
+  // ====== EINSTELLUNGEN ======
+  var HALFWAY_MESSAGE = true;   // Halbzeit-Nachricht: false = aus
+  var HALFWAY_TEXT = "Die Hälfte habt ihr schon geschafft! Super, macht weiter so!";
+  var SHOW_SCORE_LIVE = false;  // true = Punkte schon während des Quiz anzeigen
+  // ===========================
+
+  var LETTERS = ["A", "B", "C", "D"];
+
+  // Pro Frage: Emoji, richtige Antwort (Reihenfolge = Fragen 1 bis 16)
+  var Q = [
+    ["🎒", "D", "Welche der folgenden Möglichkeiten ist KEINE Überbrückung bis zum Ausbildungs- oder Studienbeginn?", ["Freiwilliges Soziales Jahr (FSJ)", "Au Pair", "Work & Travel", "Duales Studium"]],
+    ["🛠️", "B", "Wie lange dauert eine duale Ausbildung in der Regel?", ["6 bis 12 Monate", "2 bis 3,5 Jahre", "4 bis 5 Jahre", "6 bis 7 Jahre"]],
+    ["📅", "A", "Wie früh kann das Bewerbungsverfahren für eine duale Ausbildung oder ein duales Studium schon starten?", ["Bis zu 1,5 Jahre vorher", "Etwa 3 Monate vorher", "Erst nach dem Abitur", "Genau zum Ausbildungsbeginn"]],
+    ["➕", "C", "Was ist das Besondere an der doppelt qualifizierenden Ausbildung (Abiturientenausbildung)?", ["Man macht zwei Abiture", "Sie findet nur an einer Berufsfachschule statt", "Man erwirbt zusätzlich zur Ausbildung eine Zusatzqualifikation (Fortbildung)", "Sie braucht keine Hochschulreife"]],
+    ["🏥", "A", "Was gilt meistens für die schulische Ausbildung an einer Berufsfachschule (zum Beispiel Physiotherapeut/-in)?", ["Es wird meist keine Ausbildungsvergütung gezahlt (Ausnahmen zum Beispiel Pflegeberufe)", "Man bekommt immer eine hohe Vergütung", "Sie findet komplett im Betrieb statt", "Sie dauert immer 5 Jahre"]],
+    ["🏛️", "D", "Wie ist der gehobene Verwaltungsdienst aufgebaut?", ["Nur Studium an einer Universität ohne Praxis", "Nur Berufsschule im Betrieb", "Duales Studium in der Industrie", "Praktische Ausbildung in einer Behörde plus Studium an einer Fachhochschule für öffentliche Verwaltung"]],
+    ["⏳", "C", "Wie lange dauert ein duales Studium in der Regel?", ["1 bis 2 Jahre", "2 bis 3 Jahre", "3 bis 5 Jahre", "6 bis 8 Jahre"]],
+    ["🔗", "B", "Was bedeutet „ausbildungsintegrierend“ beim dualen Studium?", ["Das Studium findet nur abends statt", "Zusätzlich zum Studium wird eine Ausbildung absolviert", "Man arbeitet nur in den Semesterferien", "Man studiert neben einem bestehenden Job"]],
+    ["📊", "D", "In welcher Fachrichtung wird laut Folie am häufigsten dual studiert?", ["Informatik", "Wirtschaftswissenschaften", "Sozialwesen, Erziehung, Gesundheit, Pflege", "Ingenieurwesen"]],
+    ["🧑‍💼", "A", "Was gehört typischerweise zu einem Assessment-Center bei der Bewerbung für ein duales Studium?", ["Gruppenaufgabe, Selbstpräsentation, Rollenspiel und Interview", "Nur ein Aufsatz zu Hause", "Nur ein kurzes Telefonat", "Nur das Abiturzeugnis abgeben"]],
+    ["👷", "B", "Welche Abschlüsse erwirbt man beim trialen Studium?", ["Abitur, Bachelor und Master", "Gesellenbrief, Meisterbrief und Bachelor", "Staatsexamen, Master und Doktor", "Nur den Bachelor"]],
+    ["🏫", "C", "Wie viele Semester dauert ein Bachelorstudium an der Fachhochschule meist?", ["2 bis 3 Semester", "4 bis 5 Semester", "6 bis 7 Semester", "12 bis 14 Semester"]],
+    ["🗓️", "A", "Bis wann muss man sich in der Regel für das Wintersemester bewerben?", ["15. Juli", "15. Januar", "1. Oktober", "31. Dezember"]],
+    ["🔢", "D", "Wofür steht NC, der Numerus Clausus?", ["Ein Stipendium für gute Noten", "Eine Aufnahmeprüfung in Latein", "Die freie Wahl des Studienorts", "Eine Zulassungsbeschränkung, meist über einen bestimmten Notendurchschnitt"]],
+    ["🩺", "C", "Welcher Studiengang ist bundesweit zulassungsbeschränkt?", ["Chemie", "Physik", "Humanmedizin", "Keiner"]],
+    ["💶", "B", "Woraus besteht das BAföG?", ["Nur aus einem Kredit mit hohen Zinsen", "Aus einem Zuschuss und einem zinsfreien Darlehen", "Nur aus einem Stipendium", "Nur aus dem Gehalt eines Nebenjobs"]]
+  ];
+  var N = Q.length;
+  var MID_AFTER = Math.floor(N / 2) - 1; // Nachricht nach Frage 8
+
+  var KEY = "quiz-abi-v1";
+  var ans = [];
+  var cur = 0;
+  var midSeen = false;
+  var onMid = false;
+  var $ = function (id) { return document.getElementById(id); };
+
+  function load() {
+    try {
+      var d = JSON.parse(localStorage.getItem(KEY) || "null");
+      if (d && Array.isArray(d.ans)) {
+        ans = d.ans; cur = Math.min(d.cur || 0, N - 1); midSeen = !!d.midSeen;
+      }
+    } catch (e) {}
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify({ ans: ans, cur: cur, midSeen: midSeen })); } catch (e) {}
+  }
+  function points() {
+    var p = 0;
+    for (var i = 0; i < N; i++) if (ans[i] === Q[i][1]) p++;
+    return p;
+  }
+
+  function render() {
+    $("pbar").style.width = ((onMid ? cur + 1 : cur) / N * 100) + "%";
+    $("count").textContent = onMid ? "" :
+      "Frage " + (cur + 1) + " von " + N + (SHOW_SCORE_LIVE ? " · Punkte: " + points() : "");
+    $("qcard").classList.toggle("hidden", onMid);
+    $("midcard").classList.toggle("hidden", !onMid);
+    $("back").disabled = cur === 0 && !onMid;
+    if (onMid) { $("midtext").textContent = HALFWAY_TEXT; return; }
+    $("emoji").textContent = Q[cur][0];
+    $("qnum").textContent = "Frage " + (cur + 1);
+    var box = $("answers"); box.innerHTML = "";
+    LETTERS.forEach(function (l) {
+      var b = document.createElement("button");
+      b.className = "ans" + (ans[cur] === l ? " sel" : "");
+      b.textContent = l;
+      b.onclick = function () { answer(l); };
+      box.appendChild(b);
+    });
+  }
+
+  function advance() {
+    if (cur === N - 1) { showResult(); return; }
+    if (HALFWAY_MESSAGE && cur === MID_AFTER && !midSeen) {
+      midSeen = true; onMid = true; save(); render(); return;
+    }
+    cur++; save(); render();
+  }
+
+  function answer(l) {
+    ans[cur] = l; save(); render();
+    setTimeout(advance, 180);
+  }
+
+  function showResult() {
+    var p = points(), share = p / N;
+    $("score").innerHTML = p + " <small>von " + N + " Punkten</small>";
+    $("remoji").textContent = share >= 0.85 ? "🏆" : share >= 0.6 ? "🎉" : share >= 0.35 ? "👍" : "💪";
+    $("verdict").textContent =
+      share >= 0.85 ? "Stark! Du kennst Dich richtig gut mit den Wegen nach dem Abi aus." :
+      share >= 0.6 ? "Gut informiert! Du hast schon ein ziemlich gutes Bild." :
+      share >= 0.35 ? "Solides Grundwissen, da geht noch mehr." :
+      "Da ist noch Luft nach oben. Die Studien- und Berufsberatung hilft Dir gern weiter.";
+    var list = $("list"); list.innerHTML = "";
+    for (var i = 0; i < N; i++) {
+      var q = Q[i], mine = ans[i], ok = mine === q[1];
+      var d = document.createElement("details"); d.className = "item";
+      var sm = document.createElement("summary");
+      var m = document.createElement("span");
+      m.className = "mark " + (mine === undefined ? "none" : ok ? "ok" : "bad");
+      m.textContent = mine === undefined ? "–" : ok ? "✓" : "✗";
+      var t = document.createElement("span"); t.className = "t"; t.textContent = "Frage " + (i + 1) + " " + q[0];
+      var r = document.createElement("span"); r.className = "r"; r.textContent = mine ? "Deine Antwort: " + mine : "keine Antwort";
+      sm.appendChild(m); sm.appendChild(t); sm.appendChild(r); d.appendChild(sm);
+      var body = document.createElement("div"); body.className = "body";
+      var qq = document.createElement("p"); qq.className = "qt"; qq.textContent = q[2]; body.appendChild(qq);
+      LETTERS.forEach(function (l, k) {
+        var o = document.createElement("div");
+        o.className = "opt" + (l === q[1] ? " right" : (l === mine ? " wrong" : ""));
+        o.textContent = l + ") " + q[3][k] + (l === q[1] ? "  ✓ richtig" : (l === mine ? "  ✗ Deine Antwort" : ""));
+        body.appendChild(o);
+      });
+      var c = document.createElement("p"); c.className = "correct";
+      c.textContent = "Richtige Antwort: " + q[1] + ") " + q[3][LETTERS.indexOf(q[1])];
+      body.appendChild(c); d.appendChild(body); list.appendChild(d);
+    }
+    $("quiz").classList.add("hidden");
+    $("result").classList.remove("hidden");
+    $("sub").textContent = "Dein Ergebnis";
+    window.scrollTo(0, 0);
+  }
+
+  function showQuiz() {
+    $("result").classList.add("hidden");
+    $("quiz").classList.remove("hidden");
+    $("sub").textContent = "Wir gehen die Fragen gemeinsam durch. Tippe den Buchstaben Deiner Antwort.";
+    render();
+  }
+
+  $("midnext").onclick = function () { onMid = false; cur++; save(); render(); };
+  $("back").onclick = function () {
+    if (onMid) { onMid = false; render(); return; }
+    if (cur > 0) { cur--; save(); render(); }
+  };
+  $("review").onclick = function () { cur = N - 1; onMid = false; save(); showQuiz(); };
+  $("reset").onclick = function () {
+    if (!confirm("Wirklich neu starten? Alle Antworten werden gelöscht.")) return;
+    ans = []; cur = 0; midSeen = false; onMid = false; save(); showQuiz();
+  };
+
+  var mailBody = "Guten Tag,\n\nich möchte mich gerne für die Schulsprechstunde der Studien- und Berufsberatung bei Herrn Konnertz anmelden.\n\nMein Name: \nMeine Klasse/Stufe: \nMein Thema oder meine Fragen (zum Beispiel Studium, Ausbildung, duales Studium): \nDiese Zeiten passen mir (zum Beispiel Freistunden): \nSo erreichen Sie mich (E-Mail oder Handynummer): \n\nVielen Dank und freundliche Grüße\n";
+  $("mail").href = "mailto:a.kleine-kalvelage@matare.de?subject=" +
+    encodeURIComponent("Anmeldung Schulsprechstunde: Studien- und Berufsberatung (Herr Konnertz)") +
+    "&body=" + encodeURIComponent(mailBody);
+
+  load(); render();
+})();
+</script>
+</body>
+</html>
